@@ -593,8 +593,9 @@ class Preprocess:
         covars["ID"] = subject_ids
 
         #clean missing values in demographics
-        covars["ages"] = covars.groupby("site_scanner").transform(lambda x: x.fillna(x.mean()))["ages"]
-        covars["sex"] = covars.groupby("site_scanner").transform(lambda x: x.fillna(random.choice([0, 1])))["sex"]
+        # per-column transform: pandas >= 2 raises TypeError when the lambda is applied to the string column "ID"
+        covars["ages"] = covars.groupby("site_scanner")["ages"].transform(lambda x: x.fillna(x.mean()))
+        covars["sex"] = covars.groupby("site_scanner")["sex"].transform(lambda x: x.fillna(random.choice([0, 1])))
         return covars
 
     def save_norm_combat_parameters(self, feature, estimates, hdf5_file):
